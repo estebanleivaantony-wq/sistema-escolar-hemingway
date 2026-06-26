@@ -1,0 +1,32 @@
+name: CI - IEP Ernest Hemingway
+
+on:
+  push:
+    branches: [ "main", "feature/**" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    name: Compilar y ejecutar pruebas
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obtener el codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Compilar el proyecto
+        run: mvn clean compile
+
+      - name: Ejecutar pruebas unitarias
+        run: mvn test
+
+      - name: Notificar fallo
+        if: failure()
+        run: echo "El pipeline fallo. Revisar los logs en GitHub Actions."
